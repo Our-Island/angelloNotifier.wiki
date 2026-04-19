@@ -25,7 +25,11 @@ sound:
 
 ## `lang`
 
-The `lang` field selects the language bundle from `src/main/resources/lang/` or from the copied files in the plugin folder if you ship custom ones. In the current project, `en_us` and `zh_cn` are provided. The value is read as a plain language key, so `lang: "en_us"` switches the plugin to English, while `lang: "zh_cn"` switches it to Simplified Chinese.
+The `lang` field selects the language bundle from `src/main/resources/lang/` or from the copied files in the plugin folder if you ship custom ones. In the current project, these languages are provided:
+
+- `en_us`
+- `zh_cn`
+- `zh_tw`
 
 This setting affects command feedback, inbox output, help text, status messages, and other user-facing strings. It does not change the content of notices themselves. If an administrator sends a notice in English, the notice remains English even if the plugin language is Chinese, because notice text is stored as content rather than translated keys.
 
