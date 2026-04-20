@@ -4,7 +4,7 @@ In normal use, players only need a very small subset of the command tree. Admini
 
 ## Permissions
 
-`angello.use` is the general player-facing permission node. `angello.admin` grants administrative actions such as sending, listing, deleting, and reloading notices.
+`angello.use` is the general player-facing permission node. `angello.admin` grants administrative actions such as sending, importing, listing, deleting, and reloading notices.
 
 Depending on your permission setup, you may choose to grant `angello.use` to all players by default and reserve `angello.admin` for staff. That is the expected arrangement for most networks.
 
@@ -52,6 +52,45 @@ If the body should contain multiple lines, you can use actual line breaks or `\n
 
 When a notice is successfully created, the plugin assigns it the next stable ID, stores it in `data.yml`, and immediately previews it to online players who are currently on non-ignored servers.
 
+### `/angello import <uri>`
+
+This command reads a notice definition from a URI, converts it into a notice, and publishes it through the same normal creation flow used by `/angello send`. It is intended for cases where the notice content is long enough that entering it directly in chat is inconvenient, or where another tool is generating notice files ahead of time.
+
+The plugin also accepts the following subcommand aliases:
+
+* `/angello uri <uri>`
+* `/angello import-uri <uri>`
+* `/angello send-uri <uri>`
+
+The URI may point to a local file or a remote resource, depending on what the runtime environment allows. In practical terms, this means paths such as `file:///...` and normal `http(s)://...` URLs can be used, and a plain local path may also be accepted as a file source.
+
+The imported file must be a JSON object in the following format:
+
+```json
+{
+  "title": "Title",
+  "body": [
+    "ABC",
+    "ABC"
+  ],
+  "lifetime": 2,
+  "created_by": "USER",
+  "created_at": "2026-04-20 08:23:48"
+}
+```
+
+Only `title` and `body` are required.
+
+`body` may be either a single string or an array of strings. A single string is treated as the full body, while an array becomes multiple body lines in the stored notice.
+
+`lifetime` is optional. If it is omitted, the plugin falls back to `settings.default-notification-lifetime` from `config.yml`.
+
+`created_by` is also optional. If it is omitted, the plugin uses the command executor as the creator. When the command is run from console, the stored creator becomes `CONSOLE`.
+
+`created_at` is optional as well. It may be provided either as a formatted date-time string or as a timestamp. If it is omitted, the plugin uses the current time at import. If a string or timestamp cannot be parsed correctly, the import fails instead of silently writing incorrect notice metadata.
+
+A successful import behaves like a normal notice send: the plugin assigns the next stable global ID, stores the notice in `data.yml`, and previews it to eligible online players.
+
 ### `/angello list [page]`
 
 This command shows the administrator view of the stored notice list. Like the player inbox, it is paged and sorted by descending notice ID. Unlike the player inbox, it is intended for management and therefore includes administrative context such as who created the notice and what lifetime is currently attached to it.
@@ -75,3 +114,5 @@ Reload does not rebuild historical notice content, because notice content is sto
 angelloNotifier prints single-line results with the notice board prefix on the same line. For multi-line notice blocks, the prefix is printed as the first line and the notice content follows beneath it. This keeps short feedback compact while preserving a clean block layout for full notice output.
 
 Notice titles and bodies support MiniMessage. If you are writing staff tools or documenting usage for other administrators, remember that malformed MiniMessage in a notice is still malformed content. The plugin will store what it receives, so it is worth checking styled notices before using them in production.
+
+The import command does not introduce a separate notice type. Imported notices and manually sent notices are stored in the same history, use the same global IDs, participate in the same unread and lifetime logic, and can be reopened or deleted in exactly the same way.
